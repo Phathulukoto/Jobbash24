@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JobDash24| Premier South African Job Board</title>
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'DM Sans', sans-serif; background: #f8fafc; }
+        .font-display { font-family: 'Fraunces', serif; }
+        .fade-in { animation: fadeIn 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1); }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+        .card-hover { transition: all 0.25s ease; }
+        .card-hover:hover { transform: translateY(-4px); box-shadow: 0 20px 30px -12px rgba(0,0,0,0.12); }
+        .toast-slide { animation: slideIn 0.3s ease-out, fadeOut 0.3s ease-in 2.7s forwards; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes fadeOut { to { opacity: 0; visibility: hidden; } }
+        .spinner { animation: spin 0.65s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        input:focus, textarea:focus, select:focus { outline: none; box-shadow: 0 0 0 3px rgba(5,150,105,0.25); border-color: #059669; }
+        .status-badge { display: inline-flex; align-items: center; padding: 3px 12px; border-radius: 9999px; font-size: 11px; font-weight: 600; }
+        .admin-tab-active { background: white; color: #1f2937; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+        .admin-tab-inactive { color: #6b7280; background: transparent; }
+    </style>
+</head>
+<body class="h-full">
+    <div id="app" class="h-full flex flex-col overflow-auto">
+        <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2"></div>
+
+        <!-- Navigation -->
+        <nav class="sticky top-0 z-40 bg-white/98 backdrop-blur-md border-b border-emerald-100 shadow-md">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 flex items-center justify-between h-16">
+            <a href="#" onclick="navigate('home'); return false;" 
+                class="flex items-center gap-2.5 font-display font-bold text-2xl" 
+                style="color:#065f46">
+
+                <img src="logo/JobDash24 Brand Logo Concepts.png" alt="Jobdash24" 
+                class="w-20 h-13 rounded-full object-cover">
+                <span></span>
+            </a>
+                <div class="hidden sm:flex items-center gap-2">
+                    <button onclick="navigate('home')" class="px-4 py-2 rounded-lg text-sm font-semibold text-gray-700 hover:bg-emerald-50 transition">Home</button>
+                    <button onclick="navigate('submit')" class="px-4 py-2 rounded-lg text-sm font-semibold text-gray-700 hover:bg-emerald-50 transition">Post a Job</button>
+                    <button onclick="navigate('admin-login')" class="ml-2 px-5 py-2 rounded-lg text-sm font-semibold text-white shadow-md transition hover:shadow-lg" style="background: linear-gradient(135deg, #059669, #047857);">Admin Portal</button>
+                </div>
+                <button onclick="toggleMobileMenu()" class="sm:hidden p-2 rounded-lg hover:bg-emerald-50"><i data-lucide="menu" style="width:22px;height:22px"></i></button>
+            </div>
+            <div id="mobile-menu" class="sm:hidden hidden border-t bg-white px-4 pb-4 pt-2 space-y-1">
+                <button onclick="navigate('home');toggleMobileMenu()" class="block w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium">Home</button>
+                <button onclick="navigate('submit');toggleMobileMenu()" class="block w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium">Post a Job</button>
+                <button onclick="navigate('admin-login');toggleMobileMenu()" class="block w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium bg-emerald-600 text-white">Admin</button>
+            </div>
+        </nav>
+
+        <main class="flex-1">
+            <!-- HOME PAGE -->
+            <div id="page-home" class="page fade-in">
+                <div class="relative overflow-hidden" style="background: linear-gradient(125deg, #022c22 0%, #065f46 40%, #059669 80%, #34d399 100%)">
+                    <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(circle at 1px 1px, white 1px, transparent 1px); background-size: 24px 24px;"></div>
+                    <div class="relative max-w-6xl mx-auto px-4 sm:px-6 py-20 sm:py-28 text-center text-white">
+                        <div class="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm rounded-full px-4 py-1.5 mb-6 text-sm"><i data-lucide="map-pin" style="width:14px;height:14px"></i> South Africa's Premier Job Portal</div>
+                        <h1 class="font-display text-4xl sm:text-6xl font-bold mb-5">Find Your Next <span class="text-amber-200">Opportunity</span></h1>
+                        <p class="text-lg sm:text-xl opacity-95 mb-10">Connect with top employers across Johannesburg, Cape Town, Durban & beyond.</p>
+                        <div class="max-w-3xl mx-auto flex flex-col sm:flex-row gap-3 bg-white/10 p-2 rounded-xl backdrop-blur-sm">
+                            <div class="flex-1 relative"><i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 text-emerald-200"></i><input id="search-input" type="text" placeholder="Search jobs..." class="w-full pl-10 pr-4 py-3.5 rounded-lg text-gray-800 text-sm border-0 shadow-lg" oninput="filterJobs()"></div>
+                            <select id="filter-location" onchange="filterJobs()" class="px-5 py-3.5 rounded-lg text-gray-800 text-sm border-0 bg-white shadow-lg"><option value="">All Locations</option></select>
+                            <select id="filter-category" onchange="filterJobs()" class="px-5 py-3.5 rounded-lg text-gray-800 text-sm border-0 bg-white shadow-lg"><option value="">All Categories</option></select>
+                        </div>
+                    </div>
+                </div>
+                <br>
+                <div id="home-stats" class="max-w-6xl mx-auto px-4 sm:px-6 -mt-8 mb-10 hidden">
+                    <div class="bg-white rounded-2xl shadow-xl p-5 flex justify-around sm:justify-center gap-8 sm:gap-20">
+                        <div><span id="stat-total" class="font-display text-3xl font-bold" style="color:#059669">0</span><p class="text-xs text-gray-500 mt-1">Live Jobs</p></div>
+                        <div><span id="stat-companies" class="font-display text-3xl font-bold" style="color:#059669">0</span><p class="text-xs text-gray-500 mt-1">Employers</p></div>
+                        <div><span id="stat-locations" class="font-display text-3xl font-bold" style="color:#059669">0</span><p class="text-xs text-gray-500 mt-1">Locations</p></div>
+                    </div>
+                </div>
+                <div class="max-w-6xl mx-auto px-4 sm:px-6 pb-20">
+                    <div id="jobs-count" class="text-sm text-gray-500 mb-5 font-semibold"></div>
+                    <div id="jobs-grid" class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"></div>
+                    <div id="jobs-empty" class="hidden text-center py-24"><i data-lucide="briefcase-x" class="mx-auto mb-4 text-gray-300" style="width:56px;height:56px"></i><p class="text-gray-400 text-lg">No positions found</p></div>
+                    <div id="jobs-loading" class="text-center py-24">
+                        <div class="spinner inline-block w-10 h-10 border-4 border-gray-200 rounded-full" style="border-top-color:#059669"></div>
+                        <p class="text-gray-400 text-sm mt-4">Loading jobs...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- JOB DETAILS -->
+            <div id="page-details" class="page hidden fade-in">
+                <div class="max-w-4xl mx-auto px-4 sm:px-6 py-10">
+                    <button onclick="navigate('home')" class="inline-flex items-center gap-2 text-sm font-bold mb-8" style="color:#059669"><i data-lucide="arrow-left"></i> Back to Jobs</button>
+                    <div id="detail-content" class="bg-white rounded-2xl shadow-xl border border-emerald-100 overflow-hidden"></div>
+                </div>
+            </div>
+
+            <!-- PUBLIC SUBMIT -->
+            <div id="page-submit" class="page hidden fade-in">
+                <div class="max-w-3xl mx-auto px-4 sm:px-6 py-10">
+                    <div class="text-center mb-6"><h2 class="font-display text-3xl font-bold">List a Position</h2><p class="text-gray-500 mt-1">Your listing will be reviewed before going live</p></div>
+                    <form id="submit-form" onsubmit="handleSubmitJob(event)" class="bg-white rounded-2xl shadow-xl border border-emerald-100 p-8 space-y-5">
+                        <div><label class="block text-sm font-bold text-gray-700 mb-1.5">Job Title *</label><input name="title" required class="w-full px-4 py-3 border rounded-xl" placeholder="e.g. Senior Full Stack Developer"></div>
+                        <div class="grid md:grid-cols-2 gap-5">
+                            <div><label class="block text-sm font-bold text-gray-700 mb-1.5">Company *</label><input name="company" required class="w-full px-4 py-3 border rounded-xl"></div>
+                            <div><label class="block text-sm font-bold text-gray-700 mb-1.5">Location *</label><input name="location" required class="w-full px-4 py-3 border rounded-xl" placeholder="e.g. Cape Town, Remote"></div>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-5">
+                            <div><label class="block text-sm font-bold text-gray-700 mb-1.5">Salary (ZAR)</label><input name="salary" class="w-full px-4 py-3 border rounded-xl" placeholder="R45k - R65k p/m"></div>
+                            <div>
+                                <label class="block text-sm font-bold text-gray-700 mb-1.5">Category *</label>
+                                <select id="public-category-select" class="w-full px-4 py-3 border rounded-xl bg-white"><option value="">Select category</option><option>Technology</option><option>Finance</option><option>Sales &amp; Marketing</option><option>Engineering</option><option>Healthcare</option><option>Hospitality</option><option>Retail</option><option>Logistics</option><option>Other (type below)</option></select>
+                                <input type="text" id="public-custom-category" placeholder="Enter custom category" class="hidden w-full mt-2 px-4 py-3 border rounded-xl">
+                            </div>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-5">
+                            <div><label class="block text-sm font-bold text-gray-700 mb-1.5">Closing Date</label><input name="closing_date" type="date" class="w-full px-4 py-3 border rounded-xl"></div>
+                            <div><label class="block text-sm font-bold text-gray-700 mb-1.5">Contact Email</label><input name="contact_email" type="email" class="w-full px-4 py-3 border rounded-xl" placeholder="hr@company.co.za"></div>
+                        </div>
+                        <div><label class="block text-sm font-bold text-gray-700 mb-1.5">Application URL</label><input name="apply_url" type="url" class="w-full px-4 py-3 border rounded-xl" placeholder="https://company.careers/apply"></div>
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 mb-1.5">Company Logo (Optional)</label>
+                            <input type="file" id="public-logo-upload" accept="image/*" class="w-full px-3 py-2 border rounded-xl">
+                            <input type="hidden" name="company_logo" id="public-logo-data">
+                            <div id="public-logo-preview" class="hidden mt-2 flex items-center gap-2">
+                                <img id="public-preview-img" class="w-10 h-10 rounded-lg object-cover border">
+                                <span id="public-logo-filename" class="text-xs text-gray-500"></span>
+                                <button type="button" onclick="clearPublicLogo()" class="text-red-500 text-xs">Remove</button>
+                            </div>
+                        </div>
+                        <div><label class="block text-sm font-bold text-gray-700 mb-1.5">Full Description *</label><textarea name="description" required rows="6" class="w-full px-4 py-3 border rounded-xl resize-y" placeholder="Role overview, requirements, benefits..."></textarea></div>
+                        <button id="submit-btn" type="submit" class="w-full py-3.5 rounded-xl text-white font-bold transition-all flex items-center justify-center gap-2" style="background:linear-gradient(135deg,#059669,#047857)"><i data-lucide="send"></i> Submit for Review</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- ADMIN LOGIN -->
+            <div id="page-admin-login" class="page hidden fade-in">
+                <div class="max-w-md mx-auto px-4 py-20">
+                    <div class="text-center mb-8">
+                        <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl mb-5 shadow-lg" style="background:linear-gradient(135deg,#059669,#047857)"><i data-lucide="shield-check" style="width:32px;height:32px;color:white"></i></div>
+                        <h2 class="font-display text-3xl font-bold">Admin Console</h2>
+                        <p class="text-gray-500 mt-1">Secure access</p>
+                    </div>
+                    <form onsubmit="handleAdminLogin(event)" class="bg-white rounded-2xl shadow-xl border p-8 space-y-5">
+                        <div><label class="block text-sm font-bold text-gray-700 mb-1.5">Username</label><input id="login-user" required class="w-full px-4 py-3 border rounded-xl"></div>
+                        <div><label class="block text-sm font-bold text-gray-700 mb-1.5">Password</label><input id="login-pass" type="password" required class="w-full px-4 py-3 border rounded-xl"></div>
+                        <div id="login-error" class="hidden text-red-600 text-sm bg-red-50 p-3 rounded-xl"></div>
+                        <button type="submit" class="w-full py-3.5 rounded-xl text-white font-bold" style="background:linear-gradient(135deg,#059669,#047857)">Sign In</button>
+                        <p class="text-xs text-gray-400 text-center">Demo: admin / admin123</p>
+                    </form>
+                </div>
+            </div>
+
+            <!-- ADMIN DASHBOARD -->
+            <div id="page-admin" class="page hidden fade-in">
+                <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10">
+                    <div class="flex flex-wrap justify-between gap-4 mb-8">
+                        <div><h2 class="font-display text-3xl font-bold">Admin Dashboard</h2><p class="text-gray-500 text-sm">Manage, edit, approve or delete listings</p></div>
+                        <button onclick="handleLogout()" class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-gray-700 bg-white border rounded-xl hover:bg-gray-50"><i data-lucide="log-out"></i> Logout</button>
+                    </div>
+                    <div class="grid grid-cols-3 gap-5 mb-8">
+                        <div class="bg-white rounded-2xl border p-5"><p class="text-xs text-gray-500 font-bold uppercase tracking-wide">Total</p><p id="admin-stat-total" class="font-display text-3xl font-bold" style="color:#059669">0</p></div>
+                        <div class="bg-white rounded-2xl border p-5"><p class="text-xs text-gray-500 font-bold uppercase tracking-wide">Pending</p><p id="admin-stat-pending" class="font-display text-3xl font-bold text-amber-500">0</p></div>
+                        <div class="bg-white rounded-2xl border p-5"><p class="text-xs text-gray-500 font-bold uppercase tracking-wide">Active</p><p id="admin-stat-approved" class="font-display text-3xl font-bold" style="color:#059669">0</p></div>
+                    </div>
+                    <div class="flex gap-2 bg-gray-100 rounded-xl p-1.5 mb-8">
+                        <button onclick="setAdminTab('pending')" id="tab-pending" class="admin-tab flex-1 py-2.5 text-sm font-bold rounded-lg">Pending</button>
+                        <button onclick="setAdminTab('approved')" id="tab-approved" class="admin-tab flex-1 py-2.5 text-sm font-bold rounded-lg">Active</button>
+                        <button onclick="setAdminTab('post')" id="tab-post" class="admin-tab flex-1 py-2.5 text-sm font-bold rounded-lg">Post New</button>
+                    </div>
+                    <div id="admin-content"></div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="bg-gray-900 text-gray-400 text-sm mt-auto">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10">
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-5">
+                    <div class="flex items-center gap-2"><i data-lucide="briefcase" style="width:18px;height:18px;color:#34d399"></i><span class="font-display font-semibold text-white text-lg">JobDash24</span></div>
+                    <p>© 2026 JobDash24.</p>
+                    <div class="flex gap-6">
+                        <button onclick="navigate('home')" class="hover:text-white transition">Home</button>
+                        <button onclick="navigate('submit')" class="hover:text-white transition">Post a Job</button>
+                        <button onclick="navigate('admin-login')" class="hover:text-white transition">Admin</button>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="edit-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm overflow-auto py-8" onclick="if(event.target===this) closeEditModal()">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="sticky top-0 bg-white border-b px-6 py-4 flex justify-between items-center">
+                <h3 class="font-display font-bold text-xl">Edit Job Listing</h3>
+                <button onclick="closeEditModal()" class="text-gray-400 hover:text-gray-600"><i data-lucide="x"></i></button>
+            </div>
+            <form id="edit-job-form" onsubmit="saveEditJob(event)" class="p-6 space-y-4">
+                <input type="hidden" id="edit-job-id">
+                <div><label class="block text-sm font-bold mb-1.5">Job Title *</label><input id="edit-title" required class="w-full px-4 py-2.5 border rounded-xl"></div>
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div><label class="block text-sm font-bold mb-1.5">Company *</label><input id="edit-company" required class="w-full px-4 py-2.5 border rounded-xl"></div>
+                    <div><label class="block text-sm font-bold mb-1.5">Location *</label><input id="edit-location" required class="w-full px-4 py-2.5 border rounded-xl"></div>
+                </div>
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div><label class="block text-sm font-bold mb-1.5">Salary</label><input id="edit-salary" class="w-full px-4 py-2.5 border rounded-xl"></div>
+                    <div>
+                        <label class="block text-sm font-bold mb-1.5">Category *</label>
+                        <select id="edit-category-select" class="w-full px-4 py-2.5 border rounded-xl bg-white"><option>Technology</option><option>Finance</option><option>Sales &amp; Marketing</option><option>Engineering</option><option>Healthcare</option><option>Hospitality</option><option>Retail</option><option>Logistics</option><option>Other (type below)</option></select>
+                        <input type="text" id="edit-custom-category" placeholder="Enter custom category" class="hidden w-full mt-2 px-4 py-2.5 border rounded-xl">
+                    </div>
+                </div>
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div><label class="block text-sm font-bold mb-1.5">Closing Date</label><input id="edit-closing_date" type="date" class="w-full px-4 py-2.5 border rounded-xl"></div>
+                    <div><label class="block text-sm font-bold mb-1.5">Contact Email</label><input id="edit-contact_email" type="email" class="w-full px-4 py-2.5 border rounded-xl"></div>
+                </div>
+                <div><label class="block text-sm font-bold mb-1.5">Application URL</label><input id="edit-apply_url" class="w-full px-4 py-2.5 border rounded-xl"></div>
+                <div>
+                    <label class="block text-sm font-bold mb-1.5">Company Logo (Upload new — optional)</label>
+                    <input type="file" id="edit-logo-upload" accept="image/*" class="w-full px-3 py-2 border rounded-xl">
+                    <input type="hidden" id="edit-logo-data">
+                    <div id="edit-logo-preview" class="mt-2 hidden items-center gap-2">
+                        <img id="edit-preview-img" class="w-10 h-10 rounded-lg object-cover border">
+                        <span id="edit-logo-filename" class="text-xs text-gray-500"></span>
+                        <button type="button" onclick="clearEditLogo()" class="text-red-500 text-xs">Remove logo</button>
+                    </div>
+                </div>
+                <div><label class="block text-sm font-bold mb-1.5">Description *</label><textarea id="edit-description" required rows="5" class="w-full px-4 py-2.5 border rounded-xl resize-y"></textarea></div>
+                <div class="flex gap-3 pt-2">
+                    <button type="submit" class="flex-1 py-3 rounded-xl text-white font-bold" style="background:#059669">Save Changes</button>
+                    <button type="button" onclick="closeEditModal()" class="flex-1 py-3 rounded-xl border border-gray-300 font-semibold">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete Modal -->
+    <div id="delete-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm" onclick="if(event.target===this) closeDeleteModal()">
+        <div class="bg-white rounded-2xl shadow-2xl p-6 mx-4 max-w-sm w-full">
+            <h3 class="font-display font-bold text-xl mb-2">Delete Position?</h3>
+            <p class="text-gray-500 text-sm mb-5">This action is permanent and cannot be undone.</p>
+            <div class="flex gap-3">
+                <button onclick="closeDeleteModal()" class="flex-1 py-2.5 border border-gray-300 rounded-xl text-sm font-semibold hover:bg-gray-50">Cancel</button>
+                <button id="confirm-delete-btn" class="flex-1 py-2.5 bg-red-600 text-white rounded-xl text-sm font-semibold hover:bg-red-700">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:5000/api';
+        let authToken = localStorage.getItem('adminToken');
+
+        let allJobs = [];
+        let isAdmin = false;
+        let currentPage = 'home';
+        let adminTab = 'pending';
+        let deleteTargetId = null;
+        let editTargetJob = null;
+        let isLoading = false;
+
+        async function apiRequest(endpoint, options = {}) {
+            const headers = { 'Content-Type': 'application/json', ...options.headers };
+            if (authToken) headers['Authorization'] = `Bearer ${authToken}`;
+            try {
+                const response = await fetch(`${API_BASE_URL}${endpoint}`, { ...options, headers });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.error || data.message || 'Request failed');
+                return data;
+            } catch (error) {
+                console.error('API Error:', error);
+                throw error;
+            }
+        }
+
+        async function loadJobsFromBackend() {
+            document.getElementById('jobs-loading').classList.remove('hidden');
+            document.getElementById('jobs-grid').innerHTML = '';
+            document.getElementById('jobs-empty').classList.add('hidden');
+            try {
+                const search = document.getElementById('search-input')?.value || '';
+                const location = document.getElementById('filter-location')?.value || '';
+                const category = document.getElementById('filter-category')?.value || '';
+
+                const params = new URLSearchParams();
+                if (search) params.append('search', search);
+                if (location) params.append('location', location);
+                if (category) params.append('category', category);
+
+                const response = await apiRequest(`/jobs?${params.toString()}`);
+
+                if (response.success && response.data) {
+                    allJobs = response.data;
+
+                    if (response.stats) {
+                        const statsDiv = document.getElementById('home-stats');
+                        if (response.stats.total > 0) {
+                            statsDiv.classList.remove('hidden');
+                            document.getElementById('stat-total').textContent = response.stats.total || 0;
+                            document.getElementById('stat-companies').textContent = response.stats.companies || 0;
+                            document.getElementById('stat-locations').textContent = response.stats.locations || 0;
+                        } else {
+                            statsDiv.classList.add('hidden');
+                        }
+                    }
+
+                    renderHomePage();
+                }
+            } catch (error) {
+                console.error('Failed to load jobs:', error);
+                showToast('Cannot connect to backend. Is the server running on port 5000?', 'error');
+            } finally {
+                document.getElementById('jobs-loading').classList.add('hidden');
+            }
+        }
+
+        function renderHomePage() {
+            const approved = allJobs.filter(j => j.status === 'approved');
+
+            const locations = [...new Set(approved.map(j => j.location).filter(Boolean))].sort();
+            const categories = [...new Set(approved.map(j => j.category).filter(Boolean))].sort();
+
+            const locSelect = document.getElementById('filter-location');
+            if (locSelect) {
+                const curr = locSelect.value;
+                locSelect.innerHTML = '<option value="">All Locations</option>' + locations.map(l => `<option ${l === curr ? 'selected' : ''}>${esc(l)}</option>`).join('');
+            }
+
+            const catSelect = document.getElementById('filter-category');
+            if (catSelect) {
+                const curr = catSelect.value;
+                catSelect.innerHTML = '<option value="">All Categories</option>' + categories.map(c => `<option ${c === curr ? 'selected' : ''}>${esc(c)}</option>`).join('');
+            }
+
+            const grid = document.getElementById('jobs-grid');
+            const emptyDiv = document.getElementById('jobs-empty');
+            const countSpan = document.getElementById('jobs-count');
+
+            if (approved.length === 0) {
+                grid.innerHTML = '';
+                emptyDiv.classList.remove('hidden');
+                countSpan.textContent = '';
+                return;
+            }
+
+            emptyDiv.classList.add('hidden');
+            countSpan.textContent = `${approved.length} opportunit${approved.length !== 1 ? 'ies' : 'y'} found`;
+
+            grid.innerHTML = approved.map(job => {
+                const daysAgo = Math.floor((Date.now() - new Date(job.posted_date).getTime()) / 86400000);
+                const timeLabel = daysAgo === 0 ? 'Today' : `${daysAgo}d ago`;
+                return `
+                <div onclick="viewJobDetails('${job.backend_id}')" class="bg-white rounded-2xl border border-emerald-100 p-6 card-hover cursor-pointer shadow-sm">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="w-12 h-12 rounded-xl flex items-center justify-center text-white font-bold text-lg overflow-hidden shadow-sm" style="background:#059669">
+                            ${job.company_logo ? `<img src="${esc(job.company_logo)}" class="w-full h-full object-cover" onerror="this.style.display='none'">` : `<span>${(job.company || '?')[0].toUpperCase()}</span>`}
+                        </div>
+                        <span class="text-xs text-gray-400 bg-gray-100 px-2 py-1 rounded-full">${timeLabel}</span>
+                    </div>
+                    <h3 class="font-bold text-lg mb-1">${esc(job.title)}</h3>
+                    <p class="text-sm text-gray-500 mb-3 font-medium">${esc(job.company)}</p>
+                    <div class="flex flex-wrap gap-2 mb-4">
+                        <span class="inline-flex items-center gap-1.5 text-xs bg-gray-100 px-2.5 py-1 rounded-full"><i data-lucide="map-pin" style="width:12px;height:12px"></i> ${esc(job.location)}</span>
+                        ${job.salary ? `<span class="inline-flex items-center gap-1.5 text-xs bg-gray-100 px-2.5 py-1 rounded-full">R ${esc(job.salary)}</span>` : ''}
+                        ${job.category ? `<span class="text-xs bg-gray-100 px-2.5 py-1 rounded-full">${esc(job.category)}</span>` : ''}
+                    </div>
+                    <span class="text-sm font-bold" style="color:#059669">View details →</span>
+                </div>`;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function filterJobs() {
+            loadJobsFromBackend();
+        }
+
+        async function viewJobDetails(id) {
+            try {
+                const response = await apiRequest(`/jobs/${id}`);
+                if (response.success && response.data) {
+                    const job = response.data;
+                    document.getElementById('detail-content').innerHTML = `
+                        <div class="p-8">
+                            <div class="flex items-start gap-5 mb-6">
+                                <div class="w-16 h-16 rounded-2xl flex items-center justify-center text-white font-bold text-2xl shadow-md overflow-hidden flex-shrink-0" style="background:#059669">
+                                    ${job.company_logo ? `<img src="${esc(job.company_logo)}" class="w-full h-full object-cover">` : `<span>${(job.company || '?')[0]}</span>`}
+                                </div>
+                                <div>
+                                    <h1 class="font-display text-2xl font-bold">${esc(job.title)}</h1>
+                                    <p class="text-gray-500 font-medium">${esc(job.company)}</p>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap gap-3 mb-8">
+                                <span class="inline-flex items-center gap-1.5 text-sm bg-gray-100 px-3 py-1.5 rounded-full"><i data-lucide="map-pin"></i> ${esc(job.location)}</span>
+                                ${job.salary ? `<span class="inline-flex items-center gap-1.5 text-sm bg-gray-100 px-3 py-1.5 rounded-full">R ${esc(job.salary)}</span>` : ''}
+                                ${job.category ? `<span class="text-sm bg-gray-100 px-3 py-1.5 rounded-full">${esc(job.category)}</span>` : ''}
+                                <span class="inline-flex items-center gap-1.5 text-sm bg-gray-100 px-3 py-1.5 rounded-full"><i data-lucide="calendar"></i> Posted ${new Date(job.posted_date).toLocaleDateString()}</span>
+                            </div>
+                            <div class="text-gray-700 leading-relaxed mb-8 border-l-4 border-emerald-200 pl-5 whitespace-pre-wrap">${esc(job.description)}</div>
+                            <div class="flex flex-wrap gap-4">
+                                ${job.apply_url ? `<a href="${esc(job.apply_url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-white font-bold shadow-md" style="background:#059669"><i data-lucide="external-link"></i> Apply Now</a>` : ''}
+                                ${job.contact_email ? `<a href="mailto:${esc(job.contact_email)}" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl border font-semibold"><i data-lucide="mail"></i> ${esc(job.contact_email)}</a>` : ''}
+                            </div>
+                        </div>`;
+                    navigate('details');
+                    lucide.createIcons();
+                }
+            } catch (error) {
+                showToast('Failed to load job details', 'error');
+            }
+        }
+
+        async function handleSubmitJob(e) {
+            e.preventDefault();
+            if (isLoading) return;
+
+            const form = document.getElementById('submit-form');
+            const catSelect = document.getElementById('public-category-select');
+            const catCustom = document.getElementById('public-custom-category');
+            let finalCategory = catSelect.value;
+
+            if (catSelect.value === 'Other (type below)') {
+                finalCategory = catCustom.value.trim();
+                if (!finalCategory) { showToast('Please enter a custom category', 'error'); return; }
+            }
+            if (!finalCategory) { showToast('Please select a category', 'error'); return; }
+
+            const jobData = {
+                title: form.title.value.trim(),
+                company: form.company.value.trim(),
+                location: form.location.value.trim(),
+                salary: form.salary.value.trim(),
+                description: form.description.value.trim(),
+                contact_email: form.contact_email.value.trim(),
+                apply_url: form.apply_url.value.trim(),
+                closing_date: form.closing_date.value || null,
+                category: finalCategory,
+                company_logo: document.getElementById('public-logo-data').value || ''
+            };
+
+            const btn = document.getElementById('submit-btn');
+            isLoading = true;
+            btn.disabled = true;
+            btn.innerHTML = '<div class="spinner w-5 h-5 border-2 border-white rounded-full" style="border-top-color:transparent"></div> Submitting...';
+
+            try {
+                const response = await apiRequest('/jobs/submit', { method: 'POST', body: JSON.stringify(jobData) });
+                if (response.success) {
+                    showToast('Job submitted! Awaiting admin approval.');
+                    form.reset();
+                    clearPublicLogo();
+                    document.getElementById('public-custom-category').classList.add('hidden');
+                    document.getElementById('public-category-select').value = '';
+                }
+            } catch (error) {
+                showToast(error.message, 'error');
+            } finally {
+                isLoading = false;
+                btn.disabled = false;
+                btn.innerHTML = '<i data-lucide="send"></i> Submit for Review';
+                lucide.createIcons();
+            }
+        }
+
+        function clearPublicLogo() {
+            document.getElementById('public-logo-upload').value = '';
+            document.getElementById('public-logo-data').value = '';
+            document.getElementById('public-logo-preview').classList.add('hidden');
+        }
+
+        document.getElementById('public-logo-upload').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                document.getElementById('public-logo-data').value = ev.target.result;
+                document.getElementById('public-preview-img').src = ev.target.result;
+                document.getElementById('public-logo-filename').textContent = file.name;
+                document.getElementById('public-logo-preview').classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        });
+
+        async function handleAdminLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('login-user').value;
+            const password = document.getElementById('login-pass').value;
+            const errorEl = document.getElementById('login-error');
+            errorEl.classList.add('hidden');
+            try {
+                const response = await apiRequest('/admin/login', { method: 'POST', body: JSON.stringify({ username, password }) });
+                if (response.success && response.token) {
+                    authToken = response.token;
+                    localStorage.setItem('adminToken', authToken);
+                    isAdmin = true;
+                    navigate('admin');
+                    showToast('Login successful!');
+                }
+            } catch (error) {
+                errorEl.textContent = error.message;
+                errorEl.classList.remove('hidden');
+            }
+        }
+
+        function handleLogout() {
+            authToken = null;
+            localStorage.removeItem('adminToken');
+            isAdmin = false;
+            navigate('home');
+            showToast('Logged out successfully', 'info');
+        }
+
+        function setAdminTab(tab) {
+            adminTab = tab;
+            loadAdminDashboard();
+        }
+
+        async function loadAdminDashboard() {
+            if (!isAdmin) return;
+            try {
+                const statsRes = await apiRequest('/admin/dashboard/stats');
+                if (statsRes.success && statsRes.data) {
+                    document.getElementById('admin-stat-total').textContent = statsRes.data.overview.total_jobs || 0;
+                    document.getElementById('admin-stat-pending').textContent = statsRes.data.overview.pending_jobs || 0;
+                    document.getElementById('admin-stat-approved').textContent = statsRes.data.overview.approved_jobs || 0;
+                }
+
+                const statusParam = adminTab === 'post' ? '' : `?status=${adminTab}`;
+                const jobsRes = await apiRequest(`/admin/jobs${statusParam}`);
+                if (jobsRes.success) {
+                    allJobs = jobsRes.data;
+                    renderAdminDashboard();
+                }
+            } catch (error) {
+                showToast('Failed to load admin data', 'error');
+            }
+        }
+
+        function renderAdminDashboard() {
+            ['pending', 'approved', 'post'].forEach(t => {
+                const btn = document.getElementById(`tab-${t}`);
+                if (btn) btn.className = `admin-tab flex-1 py-2.5 text-sm font-bold rounded-lg transition ${adminTab === t ? 'admin-tab-active' : 'admin-tab-inactive'}`;
+            });
+
+            const container = document.getElementById('admin-content');
+
+            if (adminTab === 'post') {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl shadow-xl border p-6">
+                        <h3 class="font-display font-bold text-xl mb-1">Post a New Job</h3>
+                        <p class="text-xs text-gray-500 mb-5">Published immediately as active</p>
+                        <form id="admin-post-form" onsubmit="handleAdminPost(event)" class="space-y-4">
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <div><label class="block text-sm font-bold mb-1">Job Title *</label><input name="title" required class="w-full px-4 py-2.5 border rounded-xl"></div>
+                                <div><label class="block text-sm font-bold mb-1">Company *</label><input name="company" required class="w-full px-4 py-2.5 border rounded-xl"></div>
+                            </div>
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <div><label class="block text-sm font-bold mb-1">Location *</label><input name="location" required class="w-full px-4 py-2.5 border rounded-xl"></div>
+                                <div><label class="block text-sm font-bold mb-1">Salary</label><input name="salary" class="w-full px-4 py-2.5 border rounded-xl" placeholder="R45k - R65k p/m"></div>
+                            </div>
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-bold mb-1">Category *</label>
+                                    <select id="admin-category-select" class="w-full px-4 py-2.5 border rounded-xl bg-white">
+                                        <option value="">Select category</option>
+                                        <option>Technology</option><option>Finance</option><option>Sales &amp; Marketing</option>
+                                        <option>Engineering</option><option>Healthcare</option><option>Hospitality</option>
+                                        <option>Retail</option><option>Logistics</option><option>Other (type below)</option>
+                                    </select>
+                                    <input type="text" id="admin-custom-category" placeholder="Custom category" class="hidden w-full mt-2 px-4 py-2.5 border rounded-xl">
+                                </div>
+                                <div><label class="block text-sm font-bold mb-1">Closing Date</label><input name="closing_date" type="date" class="w-full px-4 py-2.5 border rounded-xl"></div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold mb-1">Company Logo (Optional)</label>
+                                <input type="file" id="admin-logo-upload" accept="image/*" class="w-full px-3 py-2 border rounded-xl">
+                                <input type="hidden" id="admin-logo-data">
+                                <div id="admin-logo-preview" class="hidden mt-2 flex items-center gap-2">
+                                    <img id="admin-preview-img" class="w-10 h-10 rounded-lg object-cover border">
+                                    <span id="admin-logo-filename" class="text-xs text-gray-500"></span>
+                                    <button type="button" onclick="clearAdminLogo()" class="text-red-500 text-xs">Remove</button>
+                                </div>
+                            </div>
+                            <div><label class="block text-sm font-bold mb-1">Application URL</label><input name="apply_url" class="w-full px-4 py-2.5 border rounded-xl" placeholder="https://..."></div>
+                            <div><label class="block text-sm font-bold mb-1">Contact Email</label><input name="contact_email" type="email" class="w-full px-4 py-2.5 border rounded-xl"></div>
+                            <div><label class="block text-sm font-bold mb-1">Description *</label><textarea name="description" required rows="5" class="w-full px-4 py-2.5 border rounded-xl resize-y"></textarea></div>
+                            <button type="submit" id="admin-post-btn" class="w-full py-3 rounded-xl text-white font-bold transition" style="background:#059669">Publish Job</button>
+                        </form>
+                    </div>`;
+
+                document.getElementById('admin-logo-upload').addEventListener('change', (e) => {
+                    const file = e.target.files[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = ev => {
+                        document.getElementById('admin-logo-data').value = ev.target.result;
+                        document.getElementById('admin-preview-img').src = ev.target.result;
+                        document.getElementById('admin-logo-filename').textContent = file.name;
+                        document.getElementById('admin-logo-preview').classList.remove('hidden');
+                    };
+                    reader.readAsDataURL(file);
+                });
+
+                setupCategoryDynamic('admin-category-select', 'admin-custom-category');
+                lucide.createIcons();
+                return;
+            }
+
+            if (allJobs.length === 0) {
+                container.innerHTML = `<div class="text-center py-20 bg-white rounded-2xl border"><i data-lucide="inbox" class="mx-auto mb-3 text-gray-300" style="width:40px;height:40px"></i><p class="text-gray-400">No ${adminTab} listings</p></div>`;
+                lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = `<div class="space-y-4">${allJobs.map(job => `
+                <div class="bg-white rounded-xl border p-5 flex flex-wrap justify-between items-center gap-3">
+                    <div class="flex gap-3 items-center">
+                        <div class="w-10 h-10 rounded-lg bg-emerald-100 flex items-center justify-center overflow-hidden flex-shrink-0">
+                            ${job.company_logo ? `<img src="${esc(job.company_logo)}" class="w-full h-full object-cover">` : `<span class="font-bold text-emerald-700">${(job.company || '?')[0]}</span>`}
+                        </div>
+                        <div>
+                            <h4 class="font-bold">${esc(job.title)}</h4>
+                            <p class="text-xs text-gray-500">${esc(job.company)} &middot; ${esc(job.location)}${job.category ? ` &middot; ${esc(job.category)}` : ''}</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-2 flex-wrap">
+                        ${job.status === 'pending' ? `<button onclick="approveJob('${job.backend_id}')" class="px-4 py-1.5 text-xs font-bold text-white rounded-lg" style="background:#059669">Approve</button>` : ''}
+                        <button onclick="openEditModal('${job.backend_id}')" class="px-4 py-1.5 text-xs font-bold text-blue-600 bg-blue-50 rounded-lg hover:bg-blue-100">Edit</button>
+                        <button onclick="openDeleteModal('${job.backend_id}')" class="px-4 py-1.5 text-xs font-bold text-red-600 bg-red-50 rounded-lg hover:bg-red-100">Delete</button>
+                    </div>
+                </div>`).join('')}</div>`;
+            lucide.createIcons();
+        }
+
+        async function handleAdminPost(e) {
+            e.preventDefault();
+            if (isLoading) return;
+
+            const form = document.getElementById('admin-post-form');
+            const catSelect = document.getElementById('admin-category-select');
+            const catCustom = document.getElementById('admin-custom-category');
+            let finalCategory = catSelect.value;
+
+            if (catSelect.value === 'Other (type below)') {
+                finalCategory = catCustom.value.trim();
+                if (!finalCategory) { showToast('Please enter a custom category', 'error'); return; }
+            }
+            if (!finalCategory) { showToast('Please select a category', 'error'); return; }
+
+            const jobData = {
+                title: form.title.value.trim(),
+                company: form.company.value.trim(),
+                location: form.location.value.trim(),
+                salary: form.salary.value.trim(),
+                description: form.description.value.trim(),
+                contact_email: form.contact_email.value.trim(),
+                apply_url: form.apply_url.value.trim(),
+                closing_date: form.closing_date.value || null,
+                category: finalCategory,
+                company_logo: document.getElementById('admin-logo-data').value || '',
+                status: 'approved'
+            };
+
+            const btn = document.getElementById('admin-post-btn');
+            isLoading = true;
+            btn.disabled = true;
+            btn.innerHTML = '<div class="spinner inline-block w-5 h-5 border-2 border-white rounded-full" style="border-top-color:transparent"></div> Publishing...';
+
+            try {
+                const response = await apiRequest('/admin/jobs', { method: 'POST', body: JSON.stringify(jobData) });
+                if (response.success) {
+                    showToast('Job published successfully!');
+                    form.reset();
+                    clearAdminLogo();
+                    adminTab = 'approved';
+                    await loadAdminDashboard();
+                }
+            } catch (error) {
+                showToast(error.message, 'error');
+            } finally {
+                isLoading = false;
+                if (btn) { btn.disabled = false; btn.innerHTML = 'Publish Job'; }
+            }
+        }
+
+        function clearAdminLogo() {
+            const el = document.getElementById('admin-logo-upload');
+            if (el) el.value = '';
+            const dataEl = document.getElementById('admin-logo-data');
+            if (dataEl) dataEl.value = '';
+            document.getElementById('admin-logo-preview')?.classList.add('hidden');
+        }
+
+        async function approveJob(id) {
+            try {
+                await apiRequest(`/admin/jobs/${id}`, { method: 'PUT', body: JSON.stringify({ status: 'approved' }) });
+                showToast('Job approved and now live!');
+                await loadAdminDashboard();
+            } catch (error) {
+                showToast('Failed to approve job', 'error');
+            }
+        }
+
+        async function openEditModal(jobId) {
+            try {
+                const response = await apiRequest(`/jobs/${jobId}`);
+                if (response.success && response.data) {
+                    const job = response.data;
+                    editTargetJob = job;
+                    document.getElementById('edit-job-id').value = job.backend_id;
+                    document.getElementById('edit-title').value = job.title || '';
+                    document.getElementById('edit-company').value = job.company || '';
+                    document.getElementById('edit-location').value = job.location || '';
+                    document.getElementById('edit-salary').value = job.salary || '';
+                    document.getElementById('edit-closing_date').value = job.closing_date || '';
+                    document.getElementById('edit-contact_email').value = job.contact_email || '';
+                    document.getElementById('edit-apply_url').value = job.apply_url || '';
+                    document.getElementById('edit-description').value = job.description || '';
+                    document.getElementById('edit-logo-data').value = job.company_logo || '';
+
+                    const previewEl = document.getElementById('edit-logo-preview');
+                    if (job.company_logo) {
+                        document.getElementById('edit-preview-img').src = job.company_logo;
+                        document.getElementById('edit-logo-filename').textContent = 'Current logo';
+                        previewEl.classList.remove('hidden');
+                        previewEl.classList.add('flex');
+                    } else {
+                        previewEl.classList.add('hidden');
+                        previewEl.classList.remove('flex');
+                    }
+
+                    const preset = ['Technology', 'Finance', 'Sales & Marketing', 'Engineering', 'Healthcare', 'Hospitality', 'Retail', 'Logistics'];
+                    const catSelect = document.getElementById('edit-category-select');
+                    const catCustom = document.getElementById('edit-custom-category');
+                    if (preset.includes(job.category)) {
+                        catSelect.value = job.category;
+                        catCustom.classList.add('hidden');
+                        catCustom.required = false;
+                    } else if (job.category) {
+                        catSelect.value = 'Other (type below)';
+                        catCustom.value = job.category;
+                        catCustom.classList.remove('hidden');
+                        catCustom.required = true;
+                    }
+
+                    const modal = document.getElementById('edit-modal');
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                    lucide.createIcons();
+                }
+            } catch (error) {
+                showToast('Failed to load job details', 'error');
+            }
+        }
+
+        function closeEditModal() {
+            const modal = document.getElementById('edit-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            editTargetJob = null;
+        }
+
+        function clearEditLogo() {
+            document.getElementById('edit-logo-upload').value = '';
+            document.getElementById('edit-logo-data').value = '';
+            const previewEl = document.getElementById('edit-logo-preview');
+            previewEl.classList.add('hidden');
+            previewEl.classList.remove('flex');
+        }
+
+        document.getElementById('edit-logo-upload').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                document.getElementById('edit-logo-data').value = ev.target.result;
+                document.getElementById('edit-preview-img').src = ev.target.result;
+                document.getElementById('edit-logo-filename').textContent = file.name;
+                const previewEl = document.getElementById('edit-logo-preview');
+                previewEl.classList.remove('hidden');
+                previewEl.classList.add('flex');
+            };
+            reader.readAsDataURL(file);
+        });
+
+        async function saveEditJob(e) {
+            e.preventDefault();
+            const id = document.getElementById('edit-job-id').value;
+            const catSelect = document.getElementById('edit-category-select');
+            const catCustom = document.getElementById('edit-custom-category');
+            let finalCategory = catSelect.value;
+
+            if (catSelect.value === 'Other (type below)') {
+                finalCategory = catCustom.value.trim();
+                if (!finalCategory) { showToast('Please enter a category', 'error'); return; }
+            }
+
+            const jobData = {
+                title: document.getElementById('edit-title').value.trim(),
+                company: document.getElementById('edit-company').value.trim(),
+                location: document.getElementById('edit-location').value.trim(),
+                salary: document.getElementById('edit-salary').value.trim(),
+                closing_date: document.getElementById('edit-closing_date').value,
+                contact_email: document.getElementById('edit-contact_email').value.trim(),
+                apply_url: document.getElementById('edit-apply_url').value.trim(),
+                description: document.getElementById('edit-description').value.trim(),
+                category: finalCategory,
+                company_logo: document.getElementById('edit-logo-data').value || null
+            };
+
+            try {
+                const response = await apiRequest(`/admin/jobs/${id}`, { method: 'PUT', body: JSON.stringify(jobData) });
+                if (response.success) {
+                    showToast('Job updated successfully');
+                    closeEditModal();
+                    await loadAdminDashboard();
+                }
+            } catch (error) {
+                showToast(error.message, 'error');
+            }
+        }
+
+        function openDeleteModal(id) {
+            deleteTargetId = id;
+            const modal = document.getElementById('delete-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.getElementById('confirm-delete-btn').onclick = confirmDelete;
+        }
+
+        function closeDeleteModal() {
+            deleteTargetId = null;
+            const modal = document.getElementById('delete-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function confirmDelete() {
+            if (!deleteTargetId) return;
+            try {
+                const response = await apiRequest(`/admin/jobs/${deleteTargetId}`, { method: 'DELETE' });
+                if (response.success) {
+                    showToast('Job deleted');
+                    closeDeleteModal();
+                    await loadAdminDashboard();
+                    await loadJobsFromBackend();
+                }
+            } catch (error) {
+                showToast('Failed to delete job', 'error');
+            }
+        }
+
+        function showToast(msg, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const colors = { success: 'bg-emerald-600', error: 'bg-red-600', info: 'bg-blue-600' };
+            const icons = { success: 'check-circle', error: 'alert-circle', info: 'info' };
+            const div = document.createElement('div');
+            div.className = `toast-slide ${colors[type]} text-white px-5 py-3.5 rounded-xl shadow-xl text-sm font-semibold max-w-xs flex items-center gap-2`;
+            div.innerHTML = `<i data-lucide="${icons[type]}" style="width:18px;height:18px;flex-shrink:0"></i><span>${msg}</span>`;
+            container.appendChild(div);
+            setTimeout(() => div.remove(), 3000);
+            lucide.createIcons();
+        }
+
+        function esc(str) {
+            if (!str) return '';
+            return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m] || m));
+        }
+
+        function toggleMobileMenu() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        }
+
+        function navigate(page) {
+            if (page === 'admin' && !isAdmin) page = 'admin-login';
+            currentPage = page;
+            document.querySelectorAll('.page').forEach(p => {
+                p.classList.add('hidden');
+                p.classList.remove('fade-in');
+            });
+            const el = document.getElementById('page-' + page);
+            if (el) {
+                el.classList.remove('hidden');
+                void el.offsetWidth;
+                el.classList.add('fade-in');
+            }
+            window.scrollTo(0, 0);
+            if (page === 'admin' && isAdmin) loadAdminDashboard();
+            if (page === 'home') loadJobsFromBackend();
+            lucide.createIcons();
+        }
+
+        function setupCategoryDynamic(selectId, customInputId) {
+            const select = document.getElementById(selectId);
+            const custom = document.getElementById(customInputId);
+            if (!select || !custom) return;
+            select.addEventListener('change', () => {
+                if (select.value === 'Other (type below)') {
+                    custom.classList.remove('hidden');
+                    custom.required = true;
+                } else {
+                    custom.classList.add('hidden');
+                    custom.required = false;
+                    custom.value = '';
+                }
+            });
+        }
+
+        async function init() {
+            if (authToken) {
+                try {
+                    await apiRequest('/admin/dashboard/stats');
+                    isAdmin = true;
+                } catch {
+                    localStorage.removeItem('adminToken');
+                    authToken = null;
+                }
+            }
+
+            setupCategoryDynamic('public-category-select', 'public-custom-category');
+            setupCategoryDynamic('edit-category-select', 'edit-custom-category');
+
+            await loadJobsFromBackend();
+            lucide.createIcons();
+        }
+
+        init();
+    </script>
+</body>
+</html>
